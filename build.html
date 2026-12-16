@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Polyhedron Whale — Step-by-Step Soldering Guide</title>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://unpkg.com/three@0.164.1/build/three.module.js",
+      "three/addons/": "https://unpkg.com/three@0.164.1/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --panel: #111827;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #34d399;
+      --cyan: #22d3ee;
+      --amber: #fbbf24;
+      --orange: #f97316;
+      --red: #f87171;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 360px 1fr;
+    }
+    aside {
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow-y: auto;
+      padding: 16px;
+      gap: 12px;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .topbar h1 { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
+    .back-link {
+      font-size: 12px;
+      color: var(--accent);
+      text-decoration: none;
+      padding: 4px 8px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+    .back-link:hover { background: var(--card); }
+
+    .step-hero {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .step-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .step-badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #0ea5e922;
+      color: var(--accent);
+      border: 1px solid #38bdf855;
+    }
+    .piece-title { font-size: 18px; font-weight: 700; }
+    .piece-badge-pent { background: #f59e0b22; color: var(--amber); border-color: #f59e0b66; }
+
+    .nav-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    button {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.12s, border-color 0.12s;
+    }
+    button:hover:not(:disabled) { background: #273549; border-color: #475569; }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+    button.primary {
+      background: #0284c7;
+      border-color: #38bdf8;
+      color: #fff;
+    }
+    button.primary:hover:not(:disabled) { background: #0369a1; }
+    button.active {
+      background: #0ea5e933;
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .card-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
+    .orient-box {
+      border-radius: 8px;
+      padding: 9px 10px;
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+    .orient-sym {
+      background: #064e3b55;
+      border: 1px solid #34d39966;
+      color: #a7f3d0;
+    }
+    .orient-pent {
+      background: #78350f55;
+      border: 1px solid #fbbf2488;
+      color: #fde68a;
+    }
+
+    .svg-wrap {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+    }
+
+    .seam-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .seam-item {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 8px 10px;
+      font-size: 12.5px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .seam-item.has-data {
+      border-color: #34d399aa;
+      background: #064e3b33;
+    }
+    .seam-item.has-data-b {
+      border-color: #22d3eeaa;
+      background: #164e6344;
+    }
+    .pill {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      margin-right: 4px;
+    }
+    .pill-pwr { background: #ef444433; color: #fca5a5; border: 1px solid #ef444466; }
+    .pill-data { background: #10b98133; color: #6ee7b7; border: 1px solid #34d39988; }
+    .pill-data-b { background: #06b6d433; color: #67e8f9; border: 1px solid #22d3ee88; }
+    .pill-nodata { background: #33415588; color: #cbd5e1; border: 1px solid #475569; }
+    .pill-jig { background: #a855f733; color: #d8b4fe; border: 1px solid #c084fc66; }
+
+    .toggles {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .toggles button { padding: 7px 8px; font-size: 12px; }
+
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      font-size: 11.5px;
+      text-align: center;
+    }
+    .stat {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 4px;
+    }
+    .stat b { display: block; font-size: 14px; color: var(--text); }
+    .stat span { color: var(--muted); font-size: 10.5px; }
+
+    .viewport-wrap {
+      position: relative;
+      height: 100vh;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 45%, #172554 0%, #0b1120 72%);
+    }
+    #viewport { width: 100%; height: 100%; }
+    .hud-top {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      gap: 8px;
+    }
+    .hud-pill {
+      pointer-events: auto;
+      background: #0f172acc;
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .hud-bottom {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172acc;
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 11.5px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+    .kbd {
+      background: #1e293b;
+      border: 1px solid #475569;
+      border-radius: 4px;
+      padding: 1px 5px;
+      font-size: 10.5px;
+      color: var(--text);
+      font-family: monospace;
+    }
+    #jigTooltip {
+      position: fixed;
+      pointer-events: none;
+      z-index: 50;
+      background: #0f172aee;
+      backdrop-filter: blur(8px);
+      border: 1px solid #c084fc;
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 12px;
+      color: #f8fafc;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      display: none;
+      max-width: 240px;
+      line-height: 1.4;
+    }
+    #jigTooltip .tt-title { font-weight: 800; font-size: 13px; margin-bottom: 2px; }
+    #jigTooltip .tt-sub { color: #cbd5e1; font-size: 11.5px; }
+    #jigTooltip .tt-file { color: #94a3b8; font-size: 10.5px; font-family: monospace; margin-top: 2px; }
+  </style>
+</head>
+<body>
+  <aside>
+    <div class="topbar">
+      <h1>🐋 Whale Soldering Guide</h1>
+      <a class="back-link" href="index.html">← Studio</a>
+    </div>
+
+    <div class="step-hero">
+      <div class="step-row">
+        <span class="step-badge" id="stepCounter">Step 1 / 72</span>
+        <span class="step-badge" id="pieceTypeBadge">Triangle</span>
+      </div>
+      <div class="piece-title" id="pieceTitle">Base Piece #1</div>
+      <input type="range" id="stepSlider" min="1" max="72" value="1" />
+      <div class="nav-btns">
+        <button id="prevBtn">← Prev</button>
+        <button id="nextBtn" class="primary">Next →</button>
+      </div>
+    </div>
+
+    <div class="stats-bar">
+      <div class="stat"><b id="statTri">0 / 61</b><span>Triangles</span></div>
+      <div class="stat"><b id="statPent">0 / 11</b><span>Pentagons</span></div>
+      <div class="stat"><b id="statData">0 / 82</b><span>Data Bridges</span></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">1. Piece Orientation (Top / LED Side View)</div>
+      <div id="orientCallout" class="orient-box orient-sym"></div>
+      <div class="svg-wrap">
+        <svg id="pieceSvg" width="290" height="210" viewBox="0 0 290 210"></svg>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">2. Seams to Solder on This Step</div>
+      <div id="seamList" class="seam-list"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">3. Recommended 3D-Printed Jig(s)</div>
+      <div id="jigBox" style="font-size:12.5px;line-height:1.5;color:#e2e8f0;"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">View Controls</div>
+      <div class="toggles">
+        <button id="btnFocus">Focus Piece</button>
+        <button id="btnInside">Inside View</button>
+        <button id="btnExplode">Pop-Out New</button>
+        <button id="btnGhost" class="active">Show Ghost</button>
+        <button id="btnData" class="active">Data Path</button>
+        <button id="btnJigs" class="active">Jig Disks</button>
+        <button id="btnResetStep" style="grid-column:span 2;">Reset to #1</button>
+      </div>
+    </div>
+  </aside>
+
+  <main class="viewport-wrap">
+    <div id="viewport"></div>
+    <div id="jigTooltip"></div>
+    <div class="hud-top">
+      <div class="hud-pill" id="hudStatus">Click any ghost slot to add it next · Drag to orbit</div>
+      <div class="hud-pill">
+        <span><i class="dot" style="background:#38bdf8"></i>Built</span>
+        <span><i class="dot" style="background:#fbbf24"></i>New</span>
+        <span><i class="dot" style="background:#cbd5e1"></i>GND</span>
+        <span><i class="dot" style="background:#f87171"></i>+5V</span>
+        <span><i class="dot" style="background:#34d399"></i>Data</span>
+      </div>
+    </div>
+    <div class="hud-bottom">
+      Click ghost face to pick next &nbsp;·&nbsp;
+      <span class="kbd">←</span> / <span class="kbd">→</span> Step &nbsp;·&nbsp;
+      <span class="kbd">Space</span> Pop-Out &nbsp;·&nbsp;
+      <span class="kbd">I</span> Inside View &nbsp;·&nbsp;
+      <span class="kbd">F</span> Focus
+    </div>
+  </main>
+
+  <script type="module" src="build.js?v=6"></script>
+</body>
+</html>

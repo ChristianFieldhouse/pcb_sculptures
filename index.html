@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PCB Sculpture Studio — Regular-Polygon LED Polyhedra</title>
+  <link rel="stylesheet" href="style.css" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://unpkg.com/three@0.164.1/build/three.module.js",
+      "three/addons/": "https://unpkg.com/three@0.164.1/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="app">
+    <!-- Left Controls Sidebar -->
+    <aside class="panel left-panel">
+      <div class="brand" style="justify-content:space-between;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div class="brand-dot"></div>
+          <div>
+            <h1>PCB Sculpture Studio</h1>
+            <p class="subtitle">Regular-Polygon LED Polyhedra</p>
+          </div>
+        </div>
+        <a href="build.html" style="font-size:11.5px;font-weight:600;color:#38bdf8;text-decoration:none;padding:4px 8px;border:1px solid #334155;border-radius:6px;white-space:nowrap;" title="Open interactive step-by-step soldering guide">🔧 Build</a>
+      </div>
+
+      <section class="control-group">
+        <div class="section-header">
+          <span>Exact Johnson Solids</span>
+          <span class="hint-tag">0.00 mm exact</span>
+        </div>
+        <div id="johnsonGrid" class="shape-grid"></div>
+      </section>
+
+      <section class="control-group">
+        <div class="slider-row">
+          <label for="gapSlider">PCB Seam Gap</label>
+          <span class="val-badge" id="gapVal">1.5 mm</span>
+        </div>
+        <input type="range" id="gapSlider" min="0" max="4" step="0.25" value="1.5" />
+      </section>
+
+      <section class="control-group">
+        <div class="inline-field">
+          <label for="heightInput">Sculpture Height</label>
+          <div class="unit-input">
+            <input type="number" id="heightInput" min="40" max="600" step="10" value="150" />
+            <span>mm</span>
+          </div>
+        </div>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="dataPathCheck" checked />
+          <span>Show serial data path</span>
+        </label>
+        <label class="checkbox-row">
+          <input type="checkbox" id="spinCheck" />
+          <span>Auto-rotate</span>
+        </label>
+      </section>
+
+      <section class="control-group">
+        <div class="section-header"><span>View Mode</span></div>
+        <div class="segmented" id="viewSelector">
+          <button data-view="pcb" class="active">PCB IDs</button>
+          <button data-view="fullpcb">Full PCB</button>
+          <button data-view="led">LED Glow</button>
+        </div>
+      </section>
+    </aside>
+
+    <!-- 3D Viewport -->
+    <main class="viewport-wrap">
+      <div id="viewport"></div>
+      <div class="viewport-hud">
+        <span id="statusText">Ready</span>
+        <span class="hud-sep">•</span>
+        <span>Drag to orbit · Scroll to zoom</span>
+      </div>
+    </main>
+
+    <!-- Right BOM & PCB Template Panel -->
+    <aside class="panel right-panel">
+      <div class="section-header">
+        <span>Unique PCB Templates</span>
+        <span class="val-badge" id="bomTotal">96 total</span>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Mean Error</div>
+          <div class="stat-value" id="statMeanErr">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Max Error</div>
+          <div class="stat-value" id="statMaxErr">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Unique PCBs</div>
+          <div class="stat-value" id="statUnique">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Data Chains</div>
+          <div class="stat-value" id="statChains">—</div>
+        </div>
+      </div>
+
+      <div class="pinout-box" title="Palindromic power + auto-crossover data along every edge">
+        <div class="pinout-title">Self-Mating Edge Pads (all 3 edges)</div>
+        <div class="pinout-row">
+          <span class="pad pad-gnd">GND</span>
+          <span class="pad pad-din">DIN</span>
+          <span class="pad pad-5v">5V</span>
+          <span class="pad pad-dout">DOUT</span>
+          <span class="pad pad-gnd">GND</span>
+        </div>
+        <div class="pinout-note" id="routeVerifyText">Opposite edges auto-mate <b>DOUT ↔ DIN</b>; solder only 1 data bridge per hop.</div>
+      </div>
+
+      <div class="cost-box" id="costBox">
+        <div class="cost-header">
+          <span class="pinout-title">Est. DIY Cost (JLCPCB)</span>
+          <span class="cost-total" id="costTotal">—</span>
+        </div>
+        <div class="cost-breakdown" id="costBreakdown">—</div>
+      </div>
+
+      <div id="templateList" class="template-list"></div>
+
+      <div class="export-actions">
+        <button id="exportGerberBtn" class="btn primary">Download Gerbers (.ZIP — Fab Ready)</button>
+        <div class="export-row" style="grid-template-columns: 1fr 1fr 1fr;">
+          <button id="exportKicadBtn" class="btn secondary">.kicad</button>
+          <button id="exportSvgBtn" class="btn secondary">.SVG</button>
+          <button id="exportObjBtn" class="btn secondary">.OBJ</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- 3D PCB Close-Up Inspector Modal -->
+  <div id="pcbModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="pcbModalTitle">PCB #1 — 3D Board Inspector</h2>
+          <p id="pcbModalSub" class="subtitle">1.6 mm FR4 · WS2812B-5050 · 100 nF 0603 · Self-mating edge pads (drag to flip & inspect)</p>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button id="modalDownloadGerber" class="btn primary" style="width:auto;padding:6px 12px;">Download Gerbers (.ZIP)</button>
+          <button id="modalDownloadKicad" class="btn secondary" style="width:auto;padding:6px 12px;">.kicad_pcb</button>
+          <button id="closeModalBtn" class="btn secondary" style="width:auto;padding:6px 12px;">✕ Close</button>
+        </div>
+      </div>
+      <div id="pcbModalViewport" class="modal-viewport"></div>
+      <div class="modal-footer">
+        <span class="legend-dot" style="background:#94a3b8"></span><span>GND (B.Cu)</span>
+        <span class="legend-dot" style="background:#34d399"></span><span>DIN (F.Cu)</span>
+        <span class="legend-dot" style="background:#f87171"></span><span>+5V (F.Cu)</span>
+        <span class="legend-dot" style="background:#fbbf24"></span><span>DOUT (B.Cu)</span>
+        <span style="margin-left:auto;color:#94a3b8;">2-Layer Zero-Crossing · Drag to flip</span>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="app.js?v=johnson20"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+# Firmware build artifacts & local Wi-Fi credentials
+pico_w_cpp/build/
+pico_w_cpp/wifi_config.hpp
+
+# Printer-specific sliced gcode
+*.gcode
+
+# OS / Python
+.DS_Store
+__pycache__/
+*.pyc
