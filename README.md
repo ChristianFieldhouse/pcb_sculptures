@@ -12,7 +12,7 @@ Generates the exact regular-polygon geometry, routes a single-chain serial data 
 
 ![PCB Sculpture Studio — Full PCB View](images/studio_fullpcb.png)
 
-![PCB Sculpture Studio — LED Glow View](images/studio_led.png)
+<img width="932" height="703" alt="image" src="https://github.com/user-attachments/assets/e1b8c137-806d-4bda-ae1f-710970153c57" />
 
 ---
 
