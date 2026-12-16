@@ -4,13 +4,6 @@ A 3D LED whale sculpture built from **only 2 unique regular-polygon PCBs** — *
 
 Because every face shares the exact same edge length and palindromic edge pads (`GND · DIN · 5V · DOUT · GND`), adjacent boards self-mate mechanically and electrically across all 119 seams in a single serial data chain.
 
----
-
-### PCB Sculpture Studio (`index.html`)
-
-Generates the exact regular-polygon geometry, routes a single-chain serial data path across all 72 boards, and exports fab-ready **Gerbers (`.zip`, including 6-up panels)** and **KiCad** files.
-
-![PCB Sculpture Studio — Full PCB View](images/studio_fullpcb.png)
 
 <img width="932" height="703" alt="image" src="https://github.com/user-attachments/assets/e1b8c137-806d-4bda-ae1f-710970153c57" />
 
