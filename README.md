@@ -6,6 +6,7 @@ Because every face shares the exact same edge length and palindromic edge pads (
 
 
 <img width="932" height="703" alt="image" src="https://github.com/user-attachments/assets/e1b8c137-806d-4bda-ae1f-710970153c57" />
+<img width="728" height="556" alt="image" src="https://github.com/user-attachments/assets/28209e97-929d-4214-9619-bfba3fd38b1a" />
 
 ---
 
