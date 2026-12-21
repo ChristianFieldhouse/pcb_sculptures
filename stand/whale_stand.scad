@@ -26,34 +26,35 @@ RING_Y   = 6.0;      // centered beneath CoM (Y=+7.0mm) and symmetric with ribbo
 RING_RX  = 49.0;     // 98mm width -> keeps entire +-32.3mm ribbon strictly inside oval footprint
 RING_RY  = 89.0;     // 178mm length (Y in [-83, +95]) -> centers ribbons squarely on ring band
 
-// Exact lower-belly planes of 150mm j_whale in SCAD coords (X=L/R, Y=tail->nose, Z=UP, bottom=0)
+// Exact lower-belly planes of 150mm j_whale in SCAD coords (proper right-handed rotation from Three.js:
+// X_scad = -x_three [L->R], Y_scad = +z_three [tail->nose], Z_scad = +y_three [UP, bottom=0])
 BELLY_PLANES = [
   [ [  0.000, -54.807, 32.467], [ 0.00000, -0.79465, -0.60706] ], // face 3
-  [ [ 33.541, -27.663, 28.835], [ 0.52573, -0.44721, -0.72361] ], // face 5 (aft-R pent)
-  [ [-33.541, -27.663, 28.835], [-0.52573, -0.44721, -0.72361] ], // face 7 (aft-L pent)
+  [ [-33.541, -27.663, 28.835], [-0.52573, -0.44721, -0.72361] ], // face 5 (aft-L pent)
+  [ [ 33.541, -27.663, 28.835], [ 0.52573, -0.44721, -0.72361] ], // face 7 (aft-R pent)
   [ [  0.000, -12.275,  6.181], [ 0.00000, -0.18759, -0.98225] ], // face 12
-  [ [-42.645,  14.193, 16.304], [-0.58532, -0.09144, -0.80563] ], // face 18
-  [ [-22.420,  27.518,  5.998], [-0.30772,  0.09144, -0.94707] ], // face 19
+  [ [ 42.645,  14.193, 16.304], [ 0.58532, -0.09144, -0.80563] ], // face 18
+  [ [ 22.420,  27.518,  5.998], [ 0.30772,  0.09144, -0.94707] ], // face 19
   [ [  0.000,  14.193,  2.447], [ 0.00000, -0.09144, -0.99581] ], // face 20 (center / wire entry)
-  [ [ 22.420,  27.518,  5.998], [ 0.30772,  0.09144, -0.94707] ], // face 21
-  [ [ 42.645,  14.193, 16.304], [ 0.58532, -0.09144, -0.80563] ], // face 22
-  [ [ 13.143,  96.519, 34.549], [ 0.18759,  0.79465, -0.57735] ], // face 40
-  [ [ 46.165,  69.375, 41.459], [ 0.72361,  0.44721, -0.52573] ], // face 42
-  [ [-34.410,  96.519, 50.000], [-0.49112,  0.79465, -0.35682] ], // face 43
-  [ [-17.634,  69.375, 20.729], [-0.27639,  0.44721, -0.85065] ], // face 44
-  [ [ 21.266,  53.986,  9.549], [ 0.30353,  0.18759, -0.93417] ], // face 49
-  [ [-55.676,  53.986, 34.549], [-0.79465,  0.18759, -0.57735] ]  // face 51
+  [ [-22.420,  27.518,  5.998], [-0.30772,  0.09144, -0.94707] ], // face 21
+  [ [-42.645,  14.193, 16.304], [-0.58532, -0.09144, -0.80563] ], // face 22
+  [ [-13.143,  96.519, 34.549], [-0.18759,  0.79465, -0.57735] ], // face 40
+  [ [-46.165,  69.375, 41.459], [-0.72361,  0.44721, -0.52573] ], // face 42
+  [ [ 34.410,  96.519, 50.000], [ 0.49112,  0.79465, -0.35682] ], // face 43
+  [ [ 17.634,  69.375, 20.729], [ 0.27639,  0.44721, -0.85065] ], // face 44 (chin-R pent)
+  [ [-21.266,  53.986,  9.549], [-0.30353,  0.18759, -0.93417] ], // face 49 (chin-L tri)
+  [ [ 55.676,  53.986, 34.549], [ 0.79465,  0.18759, -0.57735] ]  // face 51
 ];
 
 // Nearby belly & chin LED coordinates (r=4.6mm guarantees >1mm clearance around 5x5mm LEDs)
 NEAR_LEDS = [
-  [-22.4,  27.5,  6.0], [ 22.4,  27.5,  6.0],
-  [-20.1, -22.3, 15.8], [ 20.1, -22.3, 15.8],
-  [-38.7, -10.3, 21.8], [ 38.7, -10.3, 21.8],
-  [-20.1, -41.7, 27.8], [ 20.1, -41.7, 27.8],
-  [-42.6,  14.2, 16.3], [ 42.6,  14.2, 16.3],
-  [-20.3,  52.0, 12.5], [ 21.3,  54.0,  9.5],
-  [-36.1,  64.0, 23.9], [ 37.5,  64.0, 24.9]
+  [ 22.4,  27.5,  6.0], [-22.4,  27.5,  6.0],
+  [ 20.1, -22.3, 15.8], [-20.1, -22.3, 15.8],
+  [ 38.7, -10.3, 21.8], [-38.7, -10.3, 21.8],
+  [ 20.1, -41.7, 27.8], [-20.1, -41.7, 27.8],
+  [ 42.6,  14.2, 16.3], [-42.6,  14.2, 16.3],
+  [ 20.3,  52.0, 12.5], [-21.3,  54.0,  9.5],
+  [ 36.1,  64.0, 23.9], [-37.5,  64.0, 24.9]
 ];
 
 module whale_halfspace(pt, nOut, big=280) {
@@ -185,11 +186,11 @@ module whale_stand() {
         water_ripple_ring();
 
         // Twin sculpted flowing ocean wave ribbons at X = +-30mm:
-        // Left (X=-30) rises to cradle cupola pentagon f44 (Z=39.8mm at Y=+60);
-        // Right (X=+30) rises to cradle cupola triangle f49 (Z=33.6mm at Y=+60),
+        // Left (X=-30) rises to cradle cupola triangle f49 (Z=33.6mm at Y=+60);
+        // Right (X=+30) rises to cradle cupola pentagon f44 (Z=39.8mm at Y=+60),
         // so BOTH crests terminate symmetrically right at Y = +60mm!
-        translate([-RIB_X, 0, 0]) one_wave_ribbon(42.4, 23.2);
-        translate([ RIB_X, 0, 0]) one_wave_ribbon(36.2, 20.5);
+        translate([-RIB_X, 0, 0]) one_wave_ribbon(36.2, 20.5);
+        translate([ RIB_X, 0, 0]) one_wave_ribbon(42.4, 23.2);
       }
       // Keep every wave tip cleanly inside the pure elliptical ripple boundary (zero protruding slivers!)
       translate([0, RING_Y, -1])
